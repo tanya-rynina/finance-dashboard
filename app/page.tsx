@@ -1,7 +1,8 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-
+import ExpensePieChart from './components/ExpensePieChart'
+import BalanceAreaChart from './components/BalanceAreaChart'
 export default function Home() {
   // Запрашиваем данные из нашего API
   const { data: transactions, isLoading } = useQuery({
@@ -81,19 +82,72 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Графики */}
+                    {/* Графики */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-80 flex items-center justify-center text-gray-400">
-              [Здесь будет круговая диаграмма]
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-80 flex flex-col">
+              <h2 className="text-lg font-bold text-gray-800 mb-4">Расходы по категориям</h2>
+              <div className="flex-1">
+                {isLoading ? (
+                  <div className="w-full h-full bg-gray-100 animate-pulse rounded-lg"></div>
+                ) : (
+                  <ExpensePieChart transactions={transactions || []} />
+                )}
+              </div>
             </div>
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-80 flex items-center justify-center text-gray-400">
-              [Здесь будет линейный график]
+            
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-80 flex flex-col">
+              <h2 className="text-lg font-bold text-gray-800 mb-4">Динамика баланса</h2>
+              <div className="flex-1">
+                {isLoading ? (
+                  <div className="w-full h-full bg-gray-100 animate-pulse rounded-lg"></div>
+                ) : (
+                  <BalanceAreaChart transactions={transactions || []} />
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Таблица */}
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-64 flex items-center justify-center text-gray-400">
-            [Здесь будет таблица последних транзакций]
+                   {/* Таблица транзакций */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-lg font-bold text-gray-800">Последние транзакции</h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-gray-50 text-gray-500 text-sm uppercase tracking-wider">
+                    <th className="p-4 font-medium">Дата</th>
+                    <th className="p-4 font-medium">Категория</th>
+                    <th className="p-4 font-medium text-right">Сумма</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={3} className="p-6 text-center text-gray-400">Загрузка данных...</td>
+                    </tr>
+                  ) : transactions?.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="p-6 text-center text-gray-400">Нет транзакций</td>
+                    </tr>
+                  ) : (
+                    transactions?.map((t: any) => (
+                      <tr key={t.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="p-4 text-gray-600">
+                          {new Date(t.date).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        </td>
+                        <td className="p-4 font-medium text-gray-800">
+                          {t.category}
+                        </td>
+                        <td className={`p-4 text-right font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-black'}`}>
+                          {t.type === 'income' ? '+' : ''}{formatMoney(t.amount)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
           
         </div>
